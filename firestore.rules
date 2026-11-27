@@ -63,7 +63,7 @@ service cloud.firestore {
         (data.price is int || data.price is float) && data.price >= 100 && data.price <= 2000000 &&
         data.mileage is int && data.mileage >= 0 && data.mileage <= 2000000 &&
         data.fuel is string && data.fuel.size() <= 30 &&
-        data.fuel in ['Gasóleo', 'Gasolina', 'Híbrido', 'Híbrido Plug-in', 'Elétrico'] &&
+        data.fuel in ['Gasóleo', 'Gasolina', 'Híbrido', 'Híbrido Plug-in', 'Elétrico', 'GPL', 'GNC'] &&
         data.transmission is string && data.transmission.size() <= 20 &&
         data.transmission in ['Manual', 'Automática'] &&
         data.powerHp is int && data.powerHp >= 20 && data.powerHp <= 2000 &&

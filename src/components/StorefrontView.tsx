@@ -1,14 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Check, Search } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { createInquiry } from '../lib/vehiclesService';
-import {
-  INQUIRY_LIMITS,
-  type FuelType,
-  type Vehicle,
-} from '../types';
+import { INQUIRY_LIMITS, type Vehicle } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { HeroFeaturedCarousel } from './HeroFeaturedCarousel';
 import { VehicleCard } from './VehicleCard';
+import {
+  INITIAL_VEHICLE_FILTERS,
+  VehicleFilterPanel,
+  type VehicleFiltersState,
+} from './VehicleFilterPanel';
 
 interface StorefrontViewProps {
   vehicles: Vehicle[];
@@ -17,10 +18,13 @@ interface StorefrontViewProps {
   onOpenAdmin: () => void;
 }
 
-type FuelFilter = 'Todos' | FuelType;
-type SortOption = 'recentes' | 'preco-asc' | 'preco-desc' | 'km-asc';
-
-const FILTER_TABS: FuelFilter[] = ['Todos', 'Gasóleo', 'Gasolina', 'Híbrido', 'Elétrico'];
+function normalizeText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
 
 export const StorefrontView: React.FC<StorefrontViewProps> = ({
   vehicles,
@@ -28,9 +32,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
   onSelectVehicle,
   onOpenAdmin,
 }) => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [fuelFilter, setFuelFilter] = useState<FuelFilter>('Todos');
-  const [sortBy, setSortBy] = useState<SortOption>('recentes');
+  const [filters, setFilters] = useState<VehicleFiltersState>(INITIAL_VEHICLE_FILTERS);
 
   // Trade-in / General contact form state
   const [contactName, setContactName] = useState('');
@@ -47,33 +49,65 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
     [vehicles]
   );
 
+  const hasActiveFilters = useMemo(() => {
+    return (
+      Boolean(filters.brand) ||
+      Boolean(filters.model) ||
+      filters.fuel !== 'Todos' ||
+      filters.transmission !== 'Todas' ||
+      Boolean(filters.priceMin) ||
+      Boolean(filters.priceMax) ||
+      Boolean(filters.yearMin) ||
+      Boolean(filters.yearMax) ||
+      Boolean(filters.mileageMax) ||
+      filters.warranty !== 'Todas' ||
+      Boolean(filters.searchTerm.trim())
+    );
+  }, [filters]);
+
   const filteredVehicles = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
+    const query = normalizeText(filters.searchTerm);
+    const brandQuery = normalizeText(filters.brand);
+    const modelQuery = normalizeText(filters.model);
+    const priceMin = filters.priceMin ? Number(filters.priceMin) : null;
+    const priceMax = filters.priceMax ? Number(filters.priceMax) : null;
+    const yearMin = filters.yearMin ? Number(filters.yearMin) : null;
+    const yearMax = filters.yearMax ? Number(filters.yearMax) : null;
+    const mileageMax = filters.mileageMax ? Number(filters.mileageMax) : null;
 
     const list = vehicles.filter((v) => {
-      if (fuelFilter !== 'Todos') {
-        if (fuelFilter === 'Híbrido') {
-          if (v.fuel !== 'Híbrido' && v.fuel !== 'Híbrido Plug-in') return false;
-        } else if (v.fuel !== fuelFilter) {
-          return false;
-        }
-      }
+      if (brandQuery && normalizeText(v.brand) !== brandQuery) return false;
+      if (modelQuery && !normalizeText(v.model).includes(modelQuery)) return false;
+      if (filters.fuel !== 'Todos' && v.fuel !== filters.fuel) return false;
+      if (filters.transmission !== 'Todas' && v.transmission !== filters.transmission) return false;
+      if (priceMin !== null && v.price < priceMin) return false;
+      if (priceMax !== null && v.price > priceMax) return false;
+      if (yearMin !== null && v.year < yearMin) return false;
+      if (yearMax !== null && v.year > yearMax) return false;
+      if (mileageMax !== null && v.mileage > mileageMax) return false;
+      if (filters.warranty === 'com-garantia' && v.warrantyMonths <= 0) return false;
+      if (filters.warranty === 'sem-garantia' && v.warrantyMonths > 0) return false;
+
       if (!query) return true;
       return (
-        v.brand.toLowerCase().includes(query) ||
-        v.model.toLowerCase().includes(query) ||
+        normalizeText(v.brand).includes(query) ||
+        normalizeText(v.model).includes(query) ||
         String(v.year).includes(query) ||
-        v.color.toLowerCase().includes(query)
+        normalizeText(v.color).includes(query) ||
+        normalizeText(v.fuel).includes(query) ||
+        normalizeText(v.description).includes(query)
       );
     });
 
     const sorted = [...list];
-    if (sortBy === 'preco-asc') {
+    if (filters.sortBy === 'preco-asc') {
       sorted.sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'preco-desc') {
+    } else if (filters.sortBy === 'preco-desc') {
       sorted.sort((a, b) => b.price - a.price);
-    } else if (sortBy === 'km-asc') {
+    } else if (filters.sortBy === 'km-asc') {
       sorted.sort((a, b) => a.mileage - b.mileage);
+    } else if (filters.sortBy === 'ano-desc') {
+      sorted.sort((a, b) => b.year - a.year);
     } else {
       sorted.sort((a, b) => {
         if (a.featured !== b.featured) return a.featured ? -1 : 1;
@@ -82,7 +116,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
     }
 
     return sorted;
-  }, [vehicles, searchTerm, fuelFilter, sortBy]);
+  }, [vehicles, filters]);
 
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
@@ -123,19 +157,19 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
   return (
     <div className="bg-[#FAFAFA]">
-      {/* SECTION 1: Storefront Hero — Balanced 2-column split with Featured Carousel */}
+      {/* SECTION 1: Storefront Hero + Immediate Standvirtual-Style Search & Filter Panel */}
       <section className="bg-gradient-to-b from-white to-[#F7F7F5] border-b border-zinc-200/90">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 py-12 lg:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            <div className="lg:col-span-5 flex flex-col justify-between py-2">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-8 pb-10 lg:pt-10 lg:pb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+            <div className="lg:col-span-5 flex flex-col justify-between py-1">
               <div>
                 <p className="text-xs font-semibold tracking-wide text-[#9A7B3E]">
                   Norte Auto · Plataforma Multi-Stand
                 </p>
-                <h1 className="mt-4 text-balance text-[clamp(2.25rem,3.7vw,3.3rem)] font-bold tracking-tight text-[#111113] leading-[1.08]">
+                <h1 className="mt-3 text-balance text-[clamp(2rem,3.3vw,3rem)] font-bold tracking-tight text-[#111113] leading-[1.08]">
                   Plataforma multi-stand de venda de automóveis.
                 </h1>
-                <p className="mt-5 text-[15px] text-zinc-600 leading-relaxed max-w-lg">
+                <p className="mt-4 text-[14px] sm:text-[15px] text-zinc-600 leading-relaxed max-w-lg">
                   Reunimos num só lugar viaturas de vários stands parceiros, com opções de compra
                   com ou sem garantia conforme o perfil de cada automóvel. Acompanhamos todo o
                   processo — da escolha e marcação de visita presencial à negociação transparente e
@@ -143,11 +177,11 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                   do setor.
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-5">
+                <div className="mt-6 flex flex-wrap items-center gap-5">
                   <button
                     type="button"
                     onClick={() => scrollTo('viaturas')}
-                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#111113] rounded-lg hover:bg-zinc-800 shadow-xs transition-all whitespace-nowrap shrink-0 min-h-[44px]"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#111113] rounded-lg hover:bg-zinc-800 shadow-xs transition-all whitespace-nowrap shrink-0 min-h-[42px]"
                   >
                     Ver Viaturas em Stock
                     <ArrowRight className="w-4 h-4" />
@@ -163,7 +197,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                 </div>
               </div>
 
-              <div className="mt-10 pt-6 border-t border-zinc-200/90 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-zinc-500">
+              <div className="mt-6 pt-5 border-t border-zinc-200/90 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-zinc-500">
                 <span className="font-semibold text-[#111113] tabular-nums">
                   {availableCount}{' '}
                   {availableCount === 1 ? 'viatura disponível' : 'viaturas disponíveis'}
@@ -183,11 +217,23 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
               <HeroFeaturedCarousel vehicles={vehicles} onSelectVehicle={onSelectVehicle} />
             </div>
           </div>
+
+          {/* Comprehensive Automotive Filter Panel — Immediately visible at the top */}
+          <div className="mt-8">
+            <VehicleFilterPanel
+              vehicles={vehicles}
+              filters={filters}
+              resultCount={filteredVehicles.length}
+              onChange={setFilters}
+              onReset={() => setFilters(INITIAL_VEHICLE_FILTERS)}
+              onSubmitSearch={() => scrollTo('viaturas')}
+            />
+          </div>
         </div>
       </section>
 
       {/* SECTION 2: Catálogo de Viaturas */}
-      <section id="viaturas" className="max-w-7xl mx-auto px-6 lg:px-8 py-16 lg:py-20 scroll-mt-16">
+      <section id="viaturas" className="max-w-7xl mx-auto px-6 lg:px-8 py-14 lg:py-16 scroll-mt-16">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-zinc-200">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111113]">
@@ -202,64 +248,6 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
             {filteredVehicles.length}{' '}
             {filteredVehicles.length === 1 ? 'resultado encontrado' : 'resultados encontrados'}
           </p>
-        </div>
-
-        {/* Interactive Filter Toolbar */}
-        <div className="mt-6 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-          {/* Fuel segmented buttons */}
-          <div
-            role="group"
-            aria-label="Filtrar por combustível"
-            className="flex items-center gap-1 p-1 bg-zinc-100 border border-zinc-200/80 rounded-lg overflow-x-auto"
-          >
-            {FILTER_TABS.map((tab) => {
-              const active = fuelFilter === tab;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setFuelFilter(tab)}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'bg-white text-[#111113] shadow-xs'
-                      : 'text-zinc-600 hover:text-[#111113]'
-                  }`}
-                >
-                  {tab}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Search & Sort */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="relative flex-1 sm:w-64">
-              <Search
-                className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Pesquisar marca ou modelo..."
-                aria-label="Pesquisar marca ou modelo"
-                className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border border-zinc-200 rounded-lg text-[#111113] placeholder:text-zinc-400 focus:outline-none focus:border-[#111113]"
-              />
-            </div>
-
-            <select
-              aria-label="Ordenar viaturas"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="px-3.5 py-2.5 text-sm bg-white border border-zinc-200 rounded-lg text-zinc-700 focus:outline-none focus:border-[#111113] min-h-[42px]"
-            >
-              <option value="recentes">Mais recentes</option>
-              <option value="preco-asc">Preço: menor para maior</option>
-              <option value="preco-desc">Preço: maior para menor</option>
-              <option value="km-asc">Menor quilometragem</option>
-            </select>
-          </div>
         </div>
 
         {/* 3-Column Uniform Product Grid */}
@@ -294,13 +282,10 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                   ? 'Neste momento não existem viaturas publicadas no catálogo.'
                   : 'Não encontrámos viaturas que correspondam aos filtros selecionados.'}
               </p>
-              {(searchTerm || fuelFilter !== 'Todos') && (
+              {hasActiveFilters && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setSearchTerm('');
-                    setFuelFilter('Todos');
-                  }}
+                  onClick={() => setFilters(INITIAL_VEHICLE_FILTERS)}
                   className="mt-5 px-4 py-2 text-xs font-semibold text-[#111113] border border-zinc-300 rounded-lg hover:bg-zinc-50 transition-colors"
                 >
                   Limpar filtros

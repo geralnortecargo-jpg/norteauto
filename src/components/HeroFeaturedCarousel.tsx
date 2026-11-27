@@ -81,7 +81,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
       aria-label="Viaturas em destaque"
     >
       {/* Main Featured Showcase Frame */}
-      <div className="relative flex-1 min-h-[340px] sm:min-h-[410px] lg:min-h-[430px] w-full rounded-2xl overflow-hidden bg-[#18181B] border border-zinc-200/90 shadow-sm group">
+      <div className="relative flex-1 min-h-[290px] sm:min-h-[340px] lg:min-h-[360px] w-full rounded-2xl overflow-hidden bg-[#18181B] border border-zinc-200/90 shadow-sm group">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeVehicle.id}

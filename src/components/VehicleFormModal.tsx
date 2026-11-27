@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
+import { ALL_PT_BRANDS, getModelsForBrand } from '../data/ptAutomotiveTaxonomy';
 import { PRESET_VEHICLE_IMAGES } from '../data/showroomCatalog';
 import {
   FUEL_OPTIONS,
@@ -47,6 +48,13 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
   const [form, setForm] = useState<VehicleFormInput>(DEFAULT_FORM);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  const suggestedModels = useMemo(() => {
+    const matchedBrand = ALL_PT_BRANDS.find(
+      (b) => b.toLowerCase() === form.brand.trim().toLowerCase()
+    );
+    return matchedBrand ? getModelsForBrand(matchedBrand) : [];
+  }, [form.brand]);
 
   useEffect(() => {
     if (!open) return;
@@ -137,13 +145,19 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
               <input
                 id="vf-brand"
                 type="text"
+                list="pt-brands-list"
                 required
                 maxLength={VEHICLE_LIMITS.brandMax}
                 value={form.brand}
                 onChange={(e) => updateField('brand', e.target.value)}
-                placeholder="Ex.: BMW, Audi, Volkswagen"
+                placeholder="Escolha ou escreva a marca (ex.: BMW, Audi)"
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-[#111113]"
               />
+              <datalist id="pt-brands-list">
+                {ALL_PT_BRANDS.map((brand) => (
+                  <option key={brand} value={brand} />
+                ))}
+              </datalist>
             </div>
 
             <div>
@@ -153,6 +167,7 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
               <input
                 id="vf-model"
                 type="text"
+                list="pt-models-list"
                 required
                 maxLength={VEHICLE_LIMITS.modelMax}
                 value={form.model}
@@ -160,6 +175,11 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
                 placeholder="Ex.: Série 1 118d Pack M"
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-[#111113]"
               />
+              <datalist id="pt-models-list">
+                {suggestedModels.map((model) => (
+                  <option key={model} value={model} />
+                ))}
+              </datalist>
             </div>
           </div>
 

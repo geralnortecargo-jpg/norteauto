@@ -31,7 +31,7 @@
         },
         "fuel": {
           "type": "string",
-          "enum": ["Gasóleo", "Gasolina", "Híbrido", "Híbrido Plug-in", "Elétrico"],
+          "enum": ["Gasóleo", "Gasolina", "Híbrido", "Híbrido Plug-in", "Elétrico", "GPL", "GNC"],
           "description": "Fuel or powertrain type."
         },
         "transmission": {

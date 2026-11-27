@@ -1,4 +1,11 @@
-export type FuelType = 'Gasóleo' | 'Gasolina' | 'Híbrido' | 'Híbrido Plug-in' | 'Elétrico';
+export type FuelType =
+  | 'Gasóleo'
+  | 'Gasolina'
+  | 'Híbrido'
+  | 'Híbrido Plug-in'
+  | 'Elétrico'
+  | 'GPL'
+  | 'GNC';
 
 export type TransmissionType = 'Manual' | 'Automática';
 
@@ -14,6 +21,8 @@ export const FUEL_OPTIONS: FuelType[] = [
   'Híbrido',
   'Híbrido Plug-in',
   'Elétrico',
+  'GPL',
+  'GNC',
 ];
 
 export const TRANSMISSION_OPTIONS: TransmissionType[] = ['Manual', 'Automática'];
