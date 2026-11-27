@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { createInquiry } from '../lib/vehiclesService';
 import { INQUIRY_LIMITS, type Vehicle } from '../types';
+import { retomasHref } from '../lib/site';
 import { BrandLogo } from './BrandLogo';
+import { BrandMarquee } from './BrandMarquee';
 import { HeroFeaturedCarousel } from './HeroFeaturedCarousel';
 import { VehicleCard } from './VehicleCard';
 import {
@@ -156,57 +158,60 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
   };
 
   return (
-    <div className="bg-[#FAFAFA]">
+    <div>
       {/* SECTION 1: Storefront Hero + Immediate Standvirtual-Style Search & Filter Panel */}
-      <section className="bg-gradient-to-b from-white to-[#F7F7F5] border-b border-zinc-200/90">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-8 pb-10 lg:pt-10 lg:pb-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-            <div className="lg:col-span-5 flex flex-col justify-between py-1">
+      <section className="relative">
+        <div className="relative overflow-hidden bg-[#121214]">
+        <div
+          className="absolute -top-24 right-[-8rem] h-80 w-80 rounded-full bg-[#C4A265]/25 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative max-w-7xl mx-auto px-6 lg:px-8 pt-12 pb-16 lg:pt-16 lg:pb-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-5 flex flex-col justify-between py-1 text-white">
               <div>
-                <p className="text-xs font-semibold tracking-wide text-[#9A7B3E]">
-                  Norte Auto · Plataforma Multi-Stand
+                <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E7C98A]">
+                  <span className="h-px w-8 bg-[#E7C98A]" aria-hidden="true" />
+                  Norte Auto · Multi-stand
                 </p>
-                <h1 className="mt-3 text-balance text-[clamp(2rem,3.3vw,3rem)] font-bold tracking-tight text-[#111113] leading-[1.08]">
-                  Plataforma multi-stand de venda de automóveis.
+                <h1 className="mt-5 text-balance text-[clamp(2.4rem,4vw,3.6rem)] font-bold tracking-tight text-white leading-[1.02]">
+                  O stand, sem o ruído do stand.
                 </h1>
-                <p className="mt-4 text-[14px] sm:text-[15px] text-zinc-600 leading-relaxed max-w-lg">
-                  Reunimos num só lugar viaturas de vários stands parceiros, com opções de compra
-                  com ou sem garantia conforme o perfil de cada automóvel. Acompanhamos todo o
-                  processo — da escolha e marcação de visita presencial à negociação transparente e
-                  tratamento de registo — tanto para clientes particulares como para profissionais
-                  do setor.
+                <p className="mt-5 text-[15px] text-zinc-300 leading-relaxed max-w-md">
+                  Viaturas de vários parceiros, com ou sem garantia, escolhidas com calma. Da visita
+                  ao registo, o processo fica claro para particulares e para profissionais.
                 </p>
 
-                <div className="mt-6 flex flex-wrap items-center gap-5">
+                <div className="mt-8 flex flex-wrap items-center gap-5">
                   <button
                     type="button"
                     onClick={() => scrollTo('viaturas')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#111113] rounded-lg hover:bg-zinc-800 shadow-xs transition-all whitespace-nowrap shrink-0 min-h-[42px]"
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#111113] bg-[#E7C98A] rounded-full hover:bg-[#f3ddb0] transition-colors whitespace-nowrap shrink-0 min-h-[46px]"
                   >
-                    Ver Viaturas em Stock
+                    Ver viaturas em stock
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => scrollTo('contacto')}
-                    className="text-sm font-semibold text-zinc-700 hover:text-[#111113] underline underline-offset-4 decoration-[#C8A25A] hover:decoration-[#111113] transition-colors whitespace-nowrap shrink-0 py-2"
+                    className="text-sm font-semibold text-white/90 hover:text-white underline underline-offset-4 decoration-[#E7C98A] transition-colors whitespace-nowrap shrink-0 py-2"
                   >
                     Falar Connosco
                   </button>
                 </div>
               </div>
 
-              <div className="mt-6 pt-5 border-t border-zinc-200/90 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-zinc-500">
-                <span className="font-semibold text-[#111113] tabular-nums">
+              <div className="mt-8 pt-5 border-t border-white/10 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-zinc-400">
+                <span className="font-semibold text-white tabular-nums">
                   {availableCount}{' '}
                   {availableCount === 1 ? 'viatura disponível' : 'viaturas disponíveis'}
                 </span>
-                <span aria-hidden="true" className="text-zinc-300">
+                <span aria-hidden="true" className="text-white/25">
                   ·
                 </span>
                 <span>Rede multi-stand</span>
-                <span aria-hidden="true" className="text-zinc-300">
+                <span aria-hidden="true" className="text-white/25">
                   ·
                 </span>
                 <span>Com ou sem garantia</span>
@@ -217,9 +222,18 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
               <HeroFeaturedCarousel vehicles={vehicles} onSelectVehicle={onSelectVehicle} />
             </div>
           </div>
+        </div>
+        </div>
+      </section>
 
-          {/* Comprehensive Automotive Filter Panel — Immediately visible at the top */}
-          <div className="mt-8">
+      <BrandMarquee
+        onSelectBrand={(brand) => {
+          setFilters({ ...INITIAL_VEHICLE_FILTERS, brand });
+          scrollTo('viaturas');
+        }}
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 pb-4">
             <VehicleFilterPanel
               vehicles={vehicles}
               filters={filters}
@@ -228,12 +242,10 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
               onReset={() => setFilters(INITIAL_VEHICLE_FILTERS)}
               onSubmitSearch={() => scrollTo('viaturas')}
             />
-          </div>
-        </div>
-      </section>
+      </div>
 
       {/* SECTION 2: Catálogo de Viaturas */}
-      <section id="viaturas" className="max-w-7xl mx-auto px-6 lg:px-8 py-14 lg:py-16 scroll-mt-16">
+      <section id="viaturas" className="max-w-7xl mx-auto px-6 lg:px-8 py-16 lg:py-20 scroll-mt-16">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-zinc-200">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111113]">
@@ -309,21 +321,24 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
       {/* SECTION 3: Casa das Retomas (Subdomínio) + Contacto */}
       <section id="como-funciona" className="bg-white border-t border-zinc-200 scroll-mt-16">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 py-16 lg:py-20">
-          <div
+          <a
             id="casa-das-retomas"
-            className="rounded-2xl bg-[#111113] text-white px-7 py-9 sm:px-10 sm:py-12 border border-zinc-800 scroll-mt-24"
+            href={retomasHref()}
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-[1.6rem] bg-[#121214] text-white px-7 py-8 sm:px-10 scroll-mt-24"
           >
-            <p className="text-xs font-semibold tracking-wide text-[#D4AF6A]">
-              Casa das Retomas · casadasretomas.norteauto.pt
-            </p>
-            <h2 className="mt-3 text-balance text-2xl sm:text-3xl font-bold tracking-tight text-white leading-snug max-w-3xl">
-              Plataforma dedicada à venda de automóveis a comércio, sem garantia e com obra a fazer.
-            </h2>
-            <p className="mt-3.5 text-sm text-zinc-300 leading-relaxed max-w-2xl">
-              Todas as viaturas são comercializadas no estado e uso em que se encontram, para
-              profissionais e revendedores do setor automóvel.
-            </p>
-          </div>
+            <div>
+              <p className="text-xs font-semibold tracking-wide text-[#D4AF6A]">
+                Site à parte · casadasretomas.norteauto.pt
+              </p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight">Casa das Retomas</h2>
+              <p className="mt-2 text-sm text-zinc-300 max-w-xl">
+                Viaturas para comércio, sem garantia. Não aparecem neste stand.
+              </p>
+            </div>
+            <span className="inline-flex items-center text-sm font-semibold text-[#111113] bg-[#E7C98A] rounded-full px-4 py-2.5 shrink-0">
+              Abrir a Casa das Retomas
+            </span>
+          </a>
 
           {/* Retomas & Contacto Form Split */}
           <div
@@ -504,7 +519,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
       </section>
 
       {/* SECTION 4: Minimal Architectural Footer */}
-      <footer className="bg-[#111113] text-zinc-400 border-t border-zinc-800">
+      <footer className="bg-[#121214] text-zinc-400">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 py-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
             <BrandLogo variant="dark" size="sm" />
@@ -523,7 +538,9 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => scrollTo('casa-das-retomas')}
+              onClick={() => {
+                window.location.assign(retomasHref());
+              }}
               className="hover:text-white transition-colors"
             >
               Casa das Retomas

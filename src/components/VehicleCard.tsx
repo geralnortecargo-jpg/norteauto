@@ -24,15 +24,15 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onSelect }) =
       role="button"
       tabIndex={0}
       aria-label={`Ver detalhes de ${vehicle.brand} ${vehicle.model}`}
-      className="group bg-white border border-zinc-200/90 rounded-2xl overflow-hidden transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-zinc-900/[0.06] hover:border-zinc-300 flex flex-col focus-visible:outline-2 focus-visible:outline-[#111113]"
+      className="group bg-white border border-black/[0.06] rounded-[1.35rem] overflow-hidden transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_22px_40px_-24px_rgba(17,17,19,0.45)] flex flex-col focus-visible:outline-2 focus-visible:outline-[#111113]"
     >
       {/* 4:3 Studio Photo Container (~68% visual weight) */}
-      <div className="relative aspect-[4/3] w-full bg-[#F3F3F1] overflow-hidden">
+      <div className="relative aspect-[5/4] w-full bg-[radial-gradient(circle_at_50%_40%,#ffffff,#ebe6dc)] overflow-hidden">
         <SafeVehicleImage
           src={vehicle.imageUrl}
           alt={`${vehicle.brand} ${vehicle.model} ${vehicle.year}`}
           fallbackLabel={`${vehicle.brand} ${vehicle.model}`}
-          className={`w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] ${
+          className={`w-full h-full object-contain object-center p-4 transition-transform duration-500 ease-out group-hover:scale-[1.04] ${
             isUnavailable ? 'opacity-80' : ''
           }`}
         />
@@ -84,7 +84,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onSelect }) =
         </div>
 
         <div className="pt-4 border-t border-zinc-100 flex items-baseline justify-between gap-3">
-          <span className="font-[var(--font-mono)] text-lg font-semibold text-[#111113] tabular-nums">
+          <span className="font-[var(--font-display)] text-xl font-semibold tracking-tight text-[#111113] tabular-nums">
             {formatEuro(vehicle.price)}
           </span>
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 group-hover:text-[#111113] transition-colors whitespace-nowrap shrink-0">

@@ -39,8 +39,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           width="38"
           height="38"
           rx="9"
-          fill={isDarkSurface ? '#1C1C20' : '#111113'}
-          stroke={isDarkSurface ? '#3F3F46' : '#111113'}
+          fill={isDarkSurface ? '#1A1A1E' : '#111113'}
+          stroke={isDarkSurface ? '#E7C98A' : '#111113'}
           strokeWidth="1.5"
         />
         {/* Stylised "N" Road + North Compass Vector */}

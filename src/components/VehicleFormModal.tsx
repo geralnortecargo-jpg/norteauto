@@ -10,6 +10,7 @@ import {
   type FuelType,
   type TransmissionType,
   type Vehicle,
+  type VehicleCatalog,
   type VehicleFormInput,
   type VehicleStatus,
 } from '../types';
@@ -17,6 +18,7 @@ import { SafeVehicleImage } from './SafeVehicleImage';
 
 interface VehicleFormModalProps {
   open: boolean;
+  catalog: VehicleCatalog;
   editingVehicle: Vehicle | null;
   onClose: () => void;
   onSave: (input: VehicleFormInput, editingId: string | null) => Promise<void>;
@@ -37,10 +39,12 @@ const DEFAULT_FORM: VehicleFormInput = {
   imageUrl: PRESET_VEHICLE_IMAGES[0].url,
   description: '',
   warrantyMonths: 0,
+  catalog: 'stand',
 };
 
 export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
   open,
+  catalog,
   editingVehicle,
   onClose,
   onSave,
@@ -74,9 +78,10 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
         imageUrl: editingVehicle.imageUrl,
         description: editingVehicle.description,
         warrantyMonths: editingVehicle.warrantyMonths,
+        catalog: editingVehicle.catalog === 'retomas' ? 'retomas' : 'stand',
       });
     } else {
-      setForm(DEFAULT_FORM);
+      setForm({ ...DEFAULT_FORM, catalog });
     }
     setErrorMsg('');
 
@@ -85,7 +90,7 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, editingVehicle, onClose, saving]);
+  }, [open, editingVehicle, onClose, saving, catalog]);
 
   if (!open) return null;
 
@@ -121,9 +126,16 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
     >
       <div className="bg-white border border-zinc-200 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
         <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-zinc-200 px-6 py-4 flex items-center justify-between gap-4">
-          <h2 id="vehicle-form-title" className="text-lg font-semibold text-[#111113]">
-            {editingVehicle ? 'Editar Viatura' : 'Adicionar Nova Viatura'}
-          </h2>
+          <div>
+            <h2 id="vehicle-form-title" className="text-lg font-semibold text-[#111113]">
+              {editingVehicle ? 'Editar Viatura' : 'Adicionar Nova Viatura'}
+            </h2>
+            <p className="text-xs text-zinc-500">
+              {catalog === 'retomas'
+                ? 'Fica só na Casa das Retomas. Não entra no Norte Auto.'
+                : 'Fica no Norte Auto. Não entra na Casa das Retomas.'}
+            </p>
+          </div>
           <button
             type="button"
             disabled={saving}

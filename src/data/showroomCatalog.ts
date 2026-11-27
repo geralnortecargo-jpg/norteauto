@@ -35,7 +35,7 @@ export const PRESET_VEHICLE_IMAGES: PresetImage[] = [
   },
 ];
 
-export interface SeedVehicleDefinition extends VehicleFormInput {
+export interface SeedVehicleDefinition extends Omit<VehicleFormInput, 'catalog'> {
   seedId: string;
 }
 
@@ -168,6 +168,7 @@ export function buildPreviewVehicles(): Vehicle[] {
     imageUrl: seed.imageUrl,
     description: seed.description,
     warrantyMonths: seed.warrantyMonths,
+    catalog: 'stand',
     createdBy: 'system',
     createdAtMs: now - index * 86400000,
     updatedAtMs: now - index * 86400000,

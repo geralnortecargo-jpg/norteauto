@@ -11,6 +11,8 @@ export type TransmissionType = 'Manual' | 'Automática';
 
 export type VehicleStatus = 'Disponível' | 'Reservado' | 'Vendido';
 
+export type VehicleCatalog = 'stand' | 'retomas';
+
 export type InquiryType = 'Viatura' | 'Retoma' | 'Geral';
 
 export type InquiryStatus = 'Novo' | 'Contactado' | 'Fechado';
@@ -79,6 +81,7 @@ export interface Vehicle {
   imageUrl: string;
   description: string;
   warrantyMonths: number;
+  catalog: VehicleCatalog;
   createdBy: string;
   createdAtMs: number;
   updatedAtMs: number;
@@ -100,6 +103,7 @@ export interface VehicleFormInput {
   imageUrl: string;
   description: string;
   warrantyMonths: number;
+  catalog: VehicleCatalog;
 }
 
 export interface Inquiry {

@@ -10,6 +10,13 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
+    background: #f3f0ea;
+  }
+
+  body {
+    background:
+      radial-gradient(1200px 480px at 80% -10%, rgba(196, 162, 101, 0.16), transparent 60%),
+      #f3f0ea;
   }
 
   h1, h2, h3, h4 {
@@ -33,6 +40,23 @@
 
 .text-balance {
   text-wrap: balance;
+}
+
+.brand-marquee {
+  animation: brand-marquee 90s linear infinite;
+}
+
+.brand-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes brand-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

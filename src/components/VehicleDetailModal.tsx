@@ -121,12 +121,12 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({ vehicle,
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 lg:p-8">
           {/* Left: Photo + Description */}
           <div className="lg:col-span-7 flex flex-col gap-6">
-            <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#F4F4F5] border border-zinc-200/80">
+            <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-[radial-gradient(circle_at_50%_40%,#ffffff,#ebe6dc)] border border-zinc-200/80">
               <SafeVehicleImage
                 src={vehicle.imageUrl}
                 alt={`${vehicle.brand} ${vehicle.model}`}
                 fallbackLabel={`${vehicle.brand} ${vehicle.model}`}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain object-center p-4"
               />
             </div>
 

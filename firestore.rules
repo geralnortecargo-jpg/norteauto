@@ -55,8 +55,9 @@ service cloud.firestore {
         data.keys().hasOnly([
           'brand', 'model', 'year', 'price', 'mileage', 'fuel', 'transmission',
           'powerHp', 'color', 'status', 'featured', 'imageUrl', 'description',
-          'warrantyMonths', 'createdBy', 'createdAt', 'updatedAt'
+          'warrantyMonths', 'catalog', 'createdBy', 'createdAt', 'updatedAt'
         ]) &&
+        (!data.keys().hasAny(['catalog']) || data.catalog in ['stand', 'retomas']) &&
         data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 60 &&
         data.model is string && data.model.size() >= 1 && data.model.size() <= 100 &&
         data.year is int && data.year >= 1960 && data.year <= 2030 &&
@@ -147,7 +148,7 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly([
               'brand', 'model', 'year', 'price', 'mileage', 'fuel', 'transmission',
               'powerHp', 'color', 'status', 'featured', 'imageUrl', 'description',
-              'warrantyMonths', 'updatedAt'
+              'warrantyMonths', 'catalog', 'updatedAt'
             ])
           ) ||
           (

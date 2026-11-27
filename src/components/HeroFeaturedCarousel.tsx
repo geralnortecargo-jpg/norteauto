@@ -81,7 +81,8 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
       aria-label="Viaturas em destaque"
     >
       {/* Main Featured Showcase Frame */}
-      <div className="relative flex-1 min-h-[290px] sm:min-h-[340px] lg:min-h-[360px] w-full rounded-2xl overflow-hidden bg-[#18181B] border border-zinc-200/90 shadow-sm group">
+      <div className="relative flex flex-col flex-1 min-h-[340px] sm:min-h-[400px] lg:min-h-[430px] w-full rounded-[1.6rem] overflow-hidden bg-[#F7F4EE] shadow-[0_30px_70px_-36px_rgba(0,0,0,0.8)] ring-1 ring-white/20 group">
+        <div className="relative flex-1 min-h-[220px]">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeVehicle.id}
@@ -89,31 +90,25 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0.25 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-0"
+            className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,#ffffff,#e7e1d6)]"
           >
             <SafeVehicleImage
               src={activeVehicle.imageUrl}
               alt={`${activeVehicle.brand} ${activeVehicle.model}`}
               fallbackLabel={`${activeVehicle.brand} ${activeVehicle.model}`}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain object-center p-5 sm:p-7"
             />
           </motion.div>
         </AnimatePresence>
 
-        {/* Measured Scrim for WCAG AA Contrast */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/15"
-        />
-
         {/* Top Bar Inside Carousel: Counter + Prev/Next */}
         <div className="absolute top-4 left-5 right-5 flex items-center justify-between gap-4 z-10">
-          <p className="text-xs font-medium tracking-wide text-white/90">
+          <p className="text-xs font-medium tracking-wide text-[#111113]/80 bg-white/70 backdrop-blur-md rounded-full px-3 py-1">
             Em Destaque
-            <span className="mx-2 text-white/40" aria-hidden="true">
+            <span className="mx-2 text-[#111113]/30" aria-hidden="true">
               ·
             </span>
-            <span className="font-[var(--font-mono)] tabular-nums text-white/80">
+            <span className="font-[var(--font-mono)] tabular-nums text-[#111113]/70">
               {String(currentIndex + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
             </span>
           </p>
@@ -124,7 +119,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
                 type="button"
                 onClick={goPrev}
                 aria-label="Viatura anterior em destaque"
-                className="w-10 h-10 rounded-full bg-black/45 hover:bg-black/75 text-white backdrop-blur-sm border border-white/15 flex items-center justify-center transition-colors"
+                className="w-10 h-10 rounded-full bg-white/80 hover:bg-white text-[#111113] shadow-sm border border-black/5 flex items-center justify-center transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -132,7 +127,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
                 type="button"
                 onClick={goNext}
                 aria-label="Próxima viatura em destaque"
-                className="w-10 h-10 rounded-full bg-black/45 hover:bg-black/75 text-white backdrop-blur-sm border border-white/15 flex items-center justify-center transition-colors"
+                className="w-10 h-10 rounded-full bg-white/80 hover:bg-white text-[#111113] shadow-sm border border-black/5 flex items-center justify-center transition-colors"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -140,20 +135,21 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
           )}
         </div>
 
+        </div>
         {/* Bottom Featured Info & Action */}
-        <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="relative z-10 bg-[#141416] px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-xs text-zinc-200 tabular-nums">
+            <p className="text-xs text-zinc-400 tabular-nums">
               {activeVehicle.brand}
-              <span className="mx-2 text-white/40" aria-hidden="true">
+              <span className="mx-2 text-white/25" aria-hidden="true">
                 ·
               </span>
               {activeVehicle.year}
-              <span className="mx-2 text-white/40" aria-hidden="true">
+              <span className="mx-2 text-white/25" aria-hidden="true">
                 ·
               </span>
               {formatKm(activeVehicle.mileage)}
-              <span className="mx-2 text-white/40" aria-hidden="true">
+              <span className="mx-2 text-white/25" aria-hidden="true">
                 ·
               </span>
               {activeVehicle.fuel}
@@ -171,7 +167,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
             <button
               type="button"
               onClick={() => onSelectVehicle(activeVehicle)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#111113] bg-white rounded-lg hover:bg-zinc-100 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#111113] bg-[#E7C98A] rounded-full hover:bg-[#f3ddb0] transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
             >
               Ver Viatura
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -205,7 +201,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
                   <SafeVehicleImage
                     src={slide.imageUrl}
                     alt={`${slide.brand} ${slide.model}`}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain object-center p-1 bg-[#F6F4F0]"
                   />
                 </div>
                 <div className="px-2.5 py-1.5 hidden sm:block">

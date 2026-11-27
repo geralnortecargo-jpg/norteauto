@@ -119,6 +119,7 @@ function validateAndSanitizeVehicleInput(input: VehicleFormInput): VehicleFormIn
       VEHICLE_LIMITS.warrantyMin,
       VEHICLE_LIMITS.warrantyMax
     ),
+    catalog: input.catalog === 'retomas' ? 'retomas' : 'stand',
   };
 }
 
@@ -157,7 +158,7 @@ export async function seedInitialCatalogIfNeeded(adminUid: string): Promise<bool
   const batch = writeBatch(db);
   for (const item of INITIAL_SHOWROOM_SEEDS) {
     const vehicleRef = doc(db, 'vehicles', item.seedId);
-    const clean = validateAndSanitizeVehicleInput(item);
+    const clean = validateAndSanitizeVehicleInput({ ...item, catalog: 'stand' });
     batch.set(vehicleRef, {
       ...clean,
       createdBy: adminUid,
@@ -211,6 +212,7 @@ export function subscribeVehicles(
           imageUrl: String(data.imageUrl ?? ''),
           description: String(data.description ?? ''),
           warrantyMonths: Number(data.warrantyMonths ?? 18),
+          catalog: data.catalog === 'retomas' ? 'retomas' : 'stand',
           createdBy: String(data.createdBy ?? ''),
           createdAtMs: timestampToMs(data.createdAt),
           updatedAtMs: timestampToMs(data.updatedAt),

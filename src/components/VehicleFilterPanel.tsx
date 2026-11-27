@@ -121,7 +121,7 @@ export const VehicleFilterPanel: React.FC<VehicleFilterPanelProps> = ({
   return (
     <div
       id="filtros-viaturas"
-      className="bg-white border border-zinc-200/95 rounded-2xl p-5 sm:p-6 shadow-sm"
+      className="bg-white/95 backdrop-blur-sm border border-white/70 rounded-[1.4rem] p-5 sm:p-6 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.55)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-zinc-100">
         <div>

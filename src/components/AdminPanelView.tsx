@@ -20,6 +20,7 @@ import {
   type Inquiry,
   type InquiryStatus,
   type Vehicle,
+  type VehicleCatalog,
   type VehicleFormInput,
   type VehicleStatus,
 } from '../types';
@@ -34,6 +35,7 @@ interface AdminPanelViewProps {
   isAdmin: boolean;
   checkingAdmin: boolean;
   vehicles: Vehicle[];
+  initialDesk?: VehicleCatalog;
   onBackToStorefront: () => void;
 }
 
@@ -45,8 +47,10 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({
   isAdmin,
   checkingAdmin,
   vehicles,
+  initialDesk = 'stand',
   onBackToStorefront,
 }) => {
+  const [desk, setDesk] = useState<VehicleCatalog>(initialDesk);
   const [activeTab, setActiveTab] = useState<AdminTab>('viaturas');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'Todos' | VehicleStatus>('Todos');
@@ -121,9 +125,14 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({
     [vehicles]
   );
 
+  const deskVehicles = useMemo(
+    () => liveVehicles.filter((v) => (v.catalog === 'retomas' ? 'retomas' : 'stand') === desk),
+    [liveVehicles, desk]
+  );
+
   const filteredVehicles = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-    return liveVehicles.filter((v) => {
+    return deskVehicles.filter((v) => {
       if (statusFilter !== 'Todos' && v.status !== statusFilter) return false;
       if (!q) return true;
       return (
@@ -132,15 +141,15 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({
         String(v.year).includes(q)
       );
     });
-  }, [liveVehicles, searchTerm, statusFilter]);
+  }, [deskVehicles, searchTerm, statusFilter]);
 
   const kpis = useMemo(() => {
-    const total = liveVehicles.length;
-    const available = liveVehicles.filter((v) => v.status === 'Disponível').length;
-    const reservedOrSold = liveVehicles.filter((v) => v.status !== 'Disponível').length;
+    const total = deskVehicles.length;
+    const available = deskVehicles.filter((v) => v.status === 'Disponível').length;
+    const reservedOrSold = deskVehicles.filter((v) => v.status !== 'Disponível').length;
     const newInquiries = inquiries.filter((i) => i.status === 'Novo').length;
     return { total, available, reservedOrSold, newInquiries };
-  }, [liveVehicles, inquiries]);
+  }, [deskVehicles, inquiries]);
 
   const handleGoogleSignIn = async () => {
     setAuthError('');
@@ -166,10 +175,16 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({
     if (!user) return;
     if (editingId) {
       await updateVehicle(editingId, input);
-      setFeedback({ type: 'ok', text: `${input.brand} ${input.model} atualizado com sucesso.` });
+      setFeedback({
+        type: 'ok',
+        text: `${input.brand} ${input.model} atualizado. Continua só ${input.catalog === 'retomas' ? 'na Casa das Retomas' : 'no Norte Auto'}.`,
+      });
     } else {
-      await createVehicle(input, user.uid);
-      setFeedback({ type: 'ok', text: `${input.brand} ${input.model} adicionado ao stand.` });
+      await createVehicle({ ...input, catalog: desk }, user.uid);
+      setFeedback({
+        type: 'ok',
+        text: `${input.brand} ${input.model} ficou só ${desk === 'retomas' ? 'na Casa das Retomas' : 'no Norte Auto'}.`,
+      });
     }
   };
 
@@ -353,6 +368,31 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({
             <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#111113]">
               Painel de Gestão
             </h1>
+            <div className="mt-4 inline-flex rounded-full bg-zinc-100 p-1" role="tablist" aria-label="Onde publicar a viatura">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={desk === 'stand'}
+                onClick={() => setDesk('stand')}
+                className={`px-4 py-2 text-xs font-semibold rounded-full ${desk === 'stand' ? 'bg-[#111113] text-white' : 'text-zinc-600'}`}
+              >
+                Norte Auto
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={desk === 'retomas'}
+                onClick={() => setDesk('retomas')}
+                className={`px-4 py-2 text-xs font-semibold rounded-full ${desk === 'retomas' ? 'bg-[#111113] text-white' : 'text-zinc-600'}`}
+              >
+                Casa das Retomas
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-zinc-500">
+              {desk === 'retomas'
+                ? 'Estas viaturas só aparecem na Casa das Retomas.'
+                : 'Estas viaturas só aparecem no Norte Auto.'}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -439,7 +479,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({
                   : 'text-zinc-600 hover:text-[#111113]'
               }`}
             >
-              Viaturas ({liveVehicles.length})
+              Viaturas ({deskVehicles.length})
             </button>
             <button
               type="button"
@@ -499,7 +539,9 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({
                   Sem viaturas para mostrar
                 </h2>
                 <p className="mt-1.5 text-sm text-zinc-600">
-                  Adicione a sua primeira viatura clicando no botão acima.
+                  {desk === 'retomas'
+                    ? 'Ainda não há retomas. As que adicionar aqui não entram no Norte Auto.'
+                    : 'Adicione a sua primeira viatura clicando no botão acima.'}
                 </p>
               </div>
             ) : (
@@ -713,6 +755,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({
       {/* Add / Edit Vehicle Modal */}
       <VehicleFormModal
         open={formOpen}
+        catalog={editingVehicle?.catalog === 'retomas' ? 'retomas' : desk}
         editingVehicle={editingVehicle}
         onClose={() => {
           setFormOpen(false);
