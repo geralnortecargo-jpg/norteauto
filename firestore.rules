@@ -1,0 +1,246 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Hardened Global Primitives
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'ivoecmendes@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints (Anti-Update-Gap & Volumetric Limits)
+    // -------------------------------------------------------------------------
+    function isValidVehicle(data) {
+      return data.keys().hasAll([
+          'brand', 'model', 'year', 'price', 'mileage', 'fuel', 'transmission',
+          'powerHp', 'color', 'status', 'featured', 'imageUrl', 'description',
+          'warrantyMonths', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'brand', 'model', 'year', 'price', 'mileage', 'fuel', 'transmission',
+          'powerHp', 'color', 'status', 'featured', 'imageUrl', 'description',
+          'warrantyMonths', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 60 &&
+        data.model is string && data.model.size() >= 1 && data.model.size() <= 100 &&
+        data.year is int && data.year >= 1960 && data.year <= 2030 &&
+        (data.price is int || data.price is float) && data.price >= 100 && data.price <= 2000000 &&
+        data.mileage is int && data.mileage >= 0 && data.mileage <= 2000000 &&
+        data.fuel is string && data.fuel.size() <= 30 &&
+        data.fuel in ['Gasóleo', 'Gasolina', 'Híbrido', 'Híbrido Plug-in', 'Elétrico'] &&
+        data.transmission is string && data.transmission.size() <= 20 &&
+        data.transmission in ['Manual', 'Automática'] &&
+        data.powerHp is int && data.powerHp >= 20 && data.powerHp <= 2000 &&
+        data.color is string && data.color.size() >= 1 && data.color.size() <= 40 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['Disponível', 'Reservado', 'Vendido'] &&
+        data.featured is bool &&
+        data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 500 &&
+        data.description is string && data.description.size() <= 1500 &&
+        data.warrantyMonths is int && data.warrantyMonths >= 0 && data.warrantyMonths <= 120 &&
+        data.createdBy is string && isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'name', 'phone', 'email', 'inquiryType', 'vehicleId', 'vehicleTitle',
+          'tradeInDetails', 'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'phone', 'email', 'inquiryType', 'vehicleId', 'vehicleTitle',
+          'tradeInDetails', 'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 30 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.inquiryType is string && data.inquiryType.size() <= 20 &&
+        data.inquiryType in ['Viatura', 'Retoma', 'Geral'] &&
+        data.vehicleId is string && data.vehicleId.size() <= 128 &&
+        data.vehicleTitle is string && data.vehicleTitle.size() <= 160 &&
+        data.tradeInDetails is string && data.tradeInDetails.size() <= 500 &&
+        data.message is string && data.message.size() >= 3 && data.message.size() <= 1200 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['Novo', 'Contactado', 'Fechado'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStorefrontConfig(data) {
+      return data.keys().hasAll(['seeded', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['seeded', 'updatedBy', 'updatedAt']) &&
+        data.seeded is bool &&
+        data.updatedBy is string && isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.role is string && data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /vehicles/{vehicleId}
+    // Public showroom catalog (zero PII); admin-only mutations
+    // -------------------------------------------------------------------------
+    match /vehicles/{vehicleId} {
+      allow get: if isValidId(vehicleId);
+      allow list: if resource.data.status in ['Disponível', 'Reservado', 'Vendido'];
+
+      allow create: if isSignedIn() &&
+        isValidId(vehicleId) &&
+        isValidVehicle(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isSignedIn() &&
+        isValidId(vehicleId) &&
+        isValidVehicle(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'brand', 'model', 'year', 'price', 'mileage', 'fuel', 'transmission',
+              'powerHp', 'color', 'status', 'featured', 'imageUrl', 'description',
+              'warrantyMonths', 'updatedAt'
+            ])
+          ) ||
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isSignedIn() && isValidId(vehicleId) && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /inquiries/{inquiryId}
+    // Contains customer PII: strictly admin-readable; validated lead creation
+    // -------------------------------------------------------------------------
+    match /inquiries/{inquiryId} {
+      allow get: if isSignedIn() && isValidId(inquiryId) && isAdmin();
+      allow list: if isSignedIn() && isBootstrappedAdmin();
+
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().status == 'Novo' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().vehicleId == '' ||
+          (
+            isValidId(incoming().vehicleId) &&
+            exists(/databases/$(database)/documents/vehicles/$(incoming().vehicleId))
+          )
+        );
+
+      allow update: if isSignedIn() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().name == existing().name &&
+        incoming().phone == existing().phone &&
+        incoming().email == existing().email &&
+        incoming().inquiryType == existing().inquiryType &&
+        incoming().vehicleId == existing().vehicleId &&
+        incoming().vehicleTitle == existing().vehicleTitle &&
+        incoming().tradeInDetails == existing().tradeInDetails &&
+        incoming().message == existing().message &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(inquiryId) && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /settings/{settingId}
+    // Storefront metadata flag (zero PII)
+    // -------------------------------------------------------------------------
+    match /settings/{settingId} {
+      allow get: if settingId == 'storefront';
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+        settingId == 'storefront' &&
+        isValidStorefrontConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isSignedIn() &&
+        settingId == 'storefront' &&
+        isValidStorefrontConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'updatedBy', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /admins/{adminId}
+    // Strictly isolated admin allowlist
+    // -------------------------------------------------------------------------
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isSignedIn() && isBootstrappedAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(adminId) && isBootstrappedAdmin() && adminId != request.auth.uid;
+    }
+  }
+}

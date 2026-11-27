@@ -1,0 +1,8 @@
+{
+  "name": "A Casa das Retomas",
+  "description": "Plataforma dedicada à venda de automóveis a comércio, sem garantia e com obra a fazer, com painel de gestão de viaturas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

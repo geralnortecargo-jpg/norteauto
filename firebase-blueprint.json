@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Automobile listed in the showroom inventory of A Casa das Retomas.",
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Vehicle manufacturer brand (e.g., BMW, Audi, Volkswagen)."
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Vehicle model and trim version."
+        },
+        "year": {
+          "type": "integer",
+          "description": "Registration year (1960-2030)."
+        },
+        "price": {
+          "type": "number",
+          "description": "Selling price in Euros."
+        },
+        "mileage": {
+          "type": "integer",
+          "description": "Odometer reading in kilometers."
+        },
+        "fuel": {
+          "type": "string",
+          "enum": ["Gasóleo", "Gasolina", "Híbrido", "Híbrido Plug-in", "Elétrico"],
+          "description": "Fuel or powertrain type."
+        },
+        "transmission": {
+          "type": "string",
+          "enum": ["Manual", "Automática"],
+          "description": "Gearbox type."
+        },
+        "powerHp": {
+          "type": "integer",
+          "description": "Engine power in horsepower (cv)."
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Exterior paint color."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Disponível", "Reservado", "Vendido"],
+          "description": "Current sales availability status."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the vehicle is highlighted in the showroom."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Path or HTTPS URL of the vehicle photograph."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Detailed vehicle description, equipment highlights, and service history."
+        },
+        "warrantyMonths": {
+          "type": "integer",
+          "description": "Included warranty duration in months."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the administrator who created the vehicle listing."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the vehicle was added."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the vehicle was last modified."
+        }
+      },
+      "required": [
+        "brand",
+        "model",
+        "year",
+        "price",
+        "mileage",
+        "fuel",
+        "transmission",
+        "powerHp",
+        "color",
+        "status",
+        "featured",
+        "imageUrl",
+        "description",
+        "warrantyMonths",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Customer contact or trade-in valuation request (contains PII, strictly admin-readable).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Customer full name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30,
+          "description": "Customer phone number."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional customer email address."
+        },
+        "inquiryType": {
+          "type": "string",
+          "enum": ["Viatura", "Retoma", "Geral"],
+          "description": "Type of customer request."
+        },
+        "vehicleId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional vehicle document ID the inquiry refers to."
+        },
+        "vehicleTitle": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional vehicle title snapshot."
+        },
+        "tradeInDetails": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional details about the customer's trade-in car."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1200,
+          "description": "Customer inquiry message."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Novo", "Contactado", "Fechado"],
+          "description": "Lead follow-up status managed by admins."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of inquiry submission."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last admin update."
+        }
+      },
+      "required": [
+        "name",
+        "phone",
+        "email",
+        "inquiryType",
+        "vehicleId",
+        "vehicleTitle",
+        "tradeInDetails",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StorefrontConfig": {
+      "title": "StorefrontConfig",
+      "description": "Non-sensitive initialization flag tracking whether initial showroom catalog has been seeded.",
+      "type": "object",
+      "properties": {
+        "seeded": {
+          "type": "boolean",
+          "description": "True once the administrator has initialized the catalog in Firestore."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who updated the configuration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last config update."
+        }
+      },
+      "required": ["seeded", "updatedBy", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicit dealership administrator record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Verified administrator email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/Vehicle" },
+      "description": "Publicly readable dealership vehicle inventory; created, updated, and deleted exclusively by verified administrators."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Customer contact and trade-in valuation leads containing PII; readable, updatable, and deletable exclusively by verified administrators."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StorefrontConfig" },
+      "description": "Storefront metadata document (e.g. /settings/storefront) readable publicly and writable exclusively by verified administrators."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator allowlist keyed by Firebase Auth UID; readable and writable exclusively by verified administrators."
+    }
+  }
+}
